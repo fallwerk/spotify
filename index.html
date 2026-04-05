@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spotify Playlist Tester</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f5f5f3;
+      color: #1a1a1a;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 3rem 1rem;
+    }
+
+    .wrap { width: 100%; max-width: 620px; }
+
+    h1 { font-size: 22px; font-weight: 500; margin-bottom: 4px; }
+
+    .sub {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 2rem;
+      line-height: 1.5;
+    }
+
+    textarea {
+      width: 100%;
+      font-size: 13px;
+      font-family: 'Courier New', monospace;
+      min-height: 140px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid #d0d0cc;
+      background: #fff;
+      color: #1a1a1a;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    textarea:focus { border-color: #999; }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin: 12px 0 2rem;
+      flex-wrap: wrap;
+    }
+
+    label.lbl { font-size: 13px; color: #555; }
+
+    select {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid #d0d0cc;
+      background: #fff;
+      color: #1a1a1a;
+      font-size: 13px;
+      cursor: pointer;
+      outline: none;
+    }
+    select:focus { border-color: #999; }
+
+    button {
+      padding: 8px 20px;
+      border-radius: 8px;
+      border: 1px solid #d0d0cc;
+      background: #fff;
+      color: #1a1a1a;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button:hover { background: #f0f0ee; }
+    button.primary {
+      background: #1a1a1a;
+      color: #fff;
+      border-color: transparent;
+    }
+    button.primary:hover { background: #333; }
+
+    .player {
+      border: 1px solid #e0e0dc;
+      border-radius: 12px;
+      padding: 1.5rem;
+      background: #fff;
+      margin-bottom: 1rem;
+    }
+
+    .track-label {
+      font-size: 11px;
+      color: #999;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+
+    .track-url {
+      font-size: 13px;
+      color: #555;
+      font-family: 'Courier New', monospace;
+      margin-bottom: 1.25rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .progress-bg {
+      height: 4px;
+      background: #eee;
+      border-radius: 2px;
+      margin-bottom: 1.25rem;
+    }
+
+    .progress-fill {
+      height: 4px;
+      background: #1a1a1a;
+      border-radius: 2px;
+      width: 0%;
+      transition: width 0.9s linear;
+    }
+
+    .timer {
+      font-size: 36px;
+      font-weight: 500;
+      margin-bottom: 1.25rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .track-list {
+      border: 1px solid #e0e0dc;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .track-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      border-bottom: 1px solid #f0f0ee;
+    }
+    .track-item:last-child { border-bottom: none; }
+    .track-item.active { background: #f5f5f3; }
+    .track-item.done { color: #aaa; }
+
+    .num { font-size: 11px; color: #bbb; min-width: 20px; font-variant-numeric: tabular-nums; }
+
+    .dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #1a1a1a;
+      flex-shrink: 0;
+    }
+    .dot.done { background: #ccc; }
+
+    .item-link {
+      color: #555;
+      font-family: 'Courier New', monospace;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+      font-size: 12px;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: #aaa;
+      margin-top: 0.75rem;
+      line-height: 1.5;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      body { background: #141414; color: #f0f0ee; }
+      textarea, select, button { background: #222; color: #f0f0ee; border-color: #383838; }
+      button:hover { background: #2a2a2a; }
+      button.primary { background: #f0f0ee; color: #141414; }
+      button.primary:hover { background: #ddd; }
+      .player, .track-list { background: #1c1c1c; border-color: #2e2e2e; }
+      .track-item { border-color: #252525; }
+      .track-item.active { background: #222; }
+      .track-url, .item-link { color: #888; }
+      .progress-bg { background: #2e2e2e; }
+      .progress-fill { background: #f0f0ee; }
+      .dot { background: #f0f0ee; }
+      .timer { color: #f0f0ee; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Spotify Playlist Tester</h1>
+  <p class="sub">Füge weitere Spotify-Links ein oder starte direkt mit dem vorgeladenen Track.</p>
+
+  <div id="setup-section">
+    <textarea id="links-input">https://open.spotify.com/track/2KEtlVA1tDYzkOK4eFjP9h?si=e55b4062178e43d3</textarea>
+    <div class="row">
+      <label class="lbl">Zeit pro Track:</label>
+      <select id="duration-select">
+        <option value="15">15 Sekunden</option>
+        <option value="30">30 Sekunden</option>
+        <option value="35" selected>35 Sekunden</option>
+        <option value="60">60 Sekunden</option>
+        <option value="90">90 Sekunden</option>
+      </select>
+      <button class="primary" onclick="startSession()">Starten</button>
+    </div>
+  </div>
+
+  <div id="player-section" style="display:none;">
+    <div class="player">
+      <p class="track-label" id="track-counter">Track 1 von —</p>
+      <p class="track-url" id="current-url">—</p>
+      <div class="progress-bg"><div class="progress-fill" id="progress-fill"></div></div>
+      <p class="timer" id="timer-display">35</p>
+      <div class="controls">
+        <button id="pause-btn" onclick="togglePause()">Pause</button>
+        <button onclick="nextTrack()">Weiter →</button>
+        <button onclick="openCurrent()">Spotify öffnen ↗</button>
+        <button onclick="stopSession()">Beenden</button>
+      </div>
+    </div>
+    <div class="track-list" id="track-list"></div>
+    <p class="hint">Tipp: Spotify öffnet sich in einem neuen Tab — spiel den Track dort manuell ab, falls er nicht automatisch startet.</p>
+  </div>
+</div>
+
+<script>
+  let tracks = [], current = 0, duration = 35, remaining = 35, paused = false, interval = null;
+
+  function startSession() {
+    const raw = document.getElementById('links-input').value;
+    tracks = raw.split('\n').map(l => l.trim()).filter(l => l.startsWith('http'));
+    if (!tracks.length) { alert('Bitte mindestens einen gültigen Spotify-Link eingeben.'); return; }
+    duration = parseInt(document.getElementById('duration-select').value);
+    current = 0;
+    document.getElementById('setup-section').style.display = 'none';
+    document.getElementById('player-section').style.display = 'block';
+    buildList();
+    loadTrack(0);
+  }
+
+  function buildList() {
+    document.getElementById('track-list').innerHTML = tracks.map((t, i) => {
+      const short = t.replace('https://open.spotify.com/', '').substring(0, 60);
+      return `<div class="track-item" id="item-${i}">
+        <span class="num">${i + 1}</span>
+        <span class="dot" id="dot-${i}"></span>
+        <span class="item-link">${short}…</span>
+      </div>`;
+    }).join('');
+  }
+
+  function loadTrack(idx) {
+    clearInterval(interval);
+    remaining = duration;
+    paused = false;
+    document.getElementById('pause-btn').textContent = 'Pause';
+    document.getElementById('track-counter').textContent = `Track ${idx + 1} von ${tracks.length}`;
+    document.getElementById('current-url').textContent = tracks[idx];
+    document.getElementById('timer-display').textContent = remaining;
+    document.getElementById('progress-fill').style.width = '0%';
+    document.querySelectorAll('.track-item').forEach((el, i) => {
+      el.className = 'track-item' + (i === idx ? ' active' : i < idx ? ' done' : '');
+      document.getElementById('dot-' + i).className = 'dot' + (i < idx ? ' done' : '');
+    });
+    window.open(tracks[idx], '_blank');
+    startTimer();
+  }
+
+  function startTimer() {
+    interval = setInterval(() => {
+      if (paused) return;
+      remaining--;
+      document.getElementById('timer-display').textContent = remaining;
+      document.getElementById('progress-fill').style.width = Math.round(((duration - remaining) / duration) * 100) + '%';
+      if (remaining <= 0) {
+        clearInterval(interval);
+        if (current + 1 < tracks.length) {
+          current++;
+          setTimeout(() => loadTrack(current), 800);
+        } else {
+          document.getElementById('timer-display').textContent = '✓';
+          document.getElementById('track-counter').textContent = 'Alle Tracks abgespielt!';
+          document.getElementById('progress-fill').style.width = '100%';
+        }
+      }
+    }, 1000);
+  }
+
+  function togglePause() {
+    paused = !paused;
+    document.getElementById('pause-btn').textContent = paused ? 'Weiter' : 'Pause';
+  }
+
+  function nextTrack() {
+    if (current + 1 < tracks.length) { current++; loadTrack(current); }
+  }
+
+  function openCurrent() { window.open(tracks[current], '_blank'); }
+
+  function stopSession() {
+    clearInterval(interval);
+    document.getElementById('player-section').style.display = 'none';
+    document.getElementById('setup-section').style.display = 'block';
+  }
+
+  // Auto-start on page load
+  window.addEventListener('load', () => startSession());
+</script>
+</body>
+</html>
